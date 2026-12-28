@@ -31,3 +31,6 @@ bin/
 # fabric
 
 run/
+
+# Local compile-time copy of the modpack Inmis jar (see build.gradle)
+libs/

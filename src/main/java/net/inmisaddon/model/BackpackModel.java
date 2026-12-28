@@ -1,52 +1,51 @@
 package net.inmisaddon.model;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.model.Dilation;
-import net.minecraft.client.model.Model;
-import net.minecraft.client.model.ModelData;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.model.ModelPartBuilder;
-import net.minecraft.client.model.ModelPartData;
-import net.minecraft.client.model.ModelTransform;
-import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
-@Environment(EnvType.CLIENT)
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.RenderType;
+
 public class BackpackModel extends Model {
 
     private final ModelPart base;
 
-    public BackpackModel(ModelPart base) {
-        super(RenderLayer::getEntityCutoutNoCull);
-        this.base = base.getChild("base");
+    public BackpackModel(ModelPart root) {
+        super(RenderType::entityCutoutNoCull);
+        this.base = root.getChild("base");
     }
 
-    public static TexturedModelData getTexturedModelData() {
-        ModelData modelData = new ModelData();
-        ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData base = modelPartData.addChild("base", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 24.0F, 0.0F));
-        base.addChild("cube_r1", ModelPartBuilder.create().uv(50, 0).mirrored().cuboid(-5.0F, -5.0F, -4.0F, 5.0F, 10.0F, 2.0F, new Dilation(0.0F)).mirrored(false),
-                ModelTransform.of(-1.0F, -5.0F, -1.0F, -3.1416F, -1.3963F, 3.1416F));
-        base.addChild("cube_r2", ModelPartBuilder.create().uv(50, 0).mirrored().cuboid(-7.0F, -5.0F, 0.0F, 5.0F, 10.0F, 2.0F, new Dilation(0.0F)).mirrored(false),
-                ModelTransform.of(-1.0F, -5.0F, 1.0F, 0.0F, -1.3963F, 0.0F));
-        base.addChild("cube_r3",
-                ModelPartBuilder.create().uv(38, 0).cuboid(0.0F, -5.0F, 3.0F, 5.0F, 5.0F, 1.0F, new Dilation(0.0F)).uv(38, 0).cuboid(0.0F, -5.0F, -2.0F, 5.0F, 5.0F, 1.0F, new Dilation(0.0F)),
-                ModelTransform.of(1.0F, -11.0F, -2.5F, -1.5708F, -0.7854F, 1.5708F));
-        base.addChild("cube_r4",
-                ModelPartBuilder.create().uv(0, 0).cuboid(-1.0F, -4.0F, -5.0F, 4.0F, 4.0F, 1.0F, new Dilation(0.0F)).uv(0, 0).mirrored()
-                        .cuboid(-1.0F, -4.0F, 4.0F, 4.0F, 4.0F, 1.0F, new Dilation(0.0F)).mirrored(false).uv(54, 12).cuboid(3.0F, -9.0F, -2.0F, 1.0F, 3.0F, 4.0F, new Dilation(0.0F)).uv(0, 14)
-                        .cuboid(3.0F, -5.0F, -3.0F, 2.0F, 5.0F, 6.0F, new Dilation(0.0F)).uv(25, 6).mirrored().cuboid(-1.0F, -10.0F, -4.0F, 4.0F, 10.0F, 8.0F, new Dilation(0.01F)).mirrored(false),
-                ModelTransform.of(0.0F, 0.0F, 0.0F, 0.0F, -1.5708F, 0.0F));
-        base.addChild("cube_r5", ModelPartBuilder.create().uv(1, 0).cuboid(-3.75F, -0.25F, -4.0F, 4.0F, 4.0F, 10.0F, new Dilation(0.0F)),
-                ModelTransform.of(1.0F, -11.0F, 3.5F, -1.5708F, -0.7854F, 1.5708F));
-        return TexturedModelData.of(modelData, 64, 64);
+    public static LayerDefinition getTexturedModelData() {
+        MeshDefinition meshDefinition = new MeshDefinition();
+        PartDefinition root = meshDefinition.getRoot();
+        PartDefinition base = root.addOrReplaceChild("base", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
+        base.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(50, 0).mirror().addBox(-5.0F, -5.0F, -4.0F, 5.0F, 10.0F, 2.0F, new CubeDeformation(0.0F)).mirror(false),
+                PartPose.offsetAndRotation(-1.0F, -5.0F, -1.0F, -3.1416F, -1.3963F, 3.1416F));
+        base.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(50, 0).mirror().addBox(-7.0F, -5.0F, 0.0F, 5.0F, 10.0F, 2.0F, new CubeDeformation(0.0F)).mirror(false),
+                PartPose.offsetAndRotation(-1.0F, -5.0F, 1.0F, 0.0F, -1.3963F, 0.0F));
+        base.addOrReplaceChild("cube_r3",
+                CubeListBuilder.create().texOffs(38, 0).addBox(0.0F, -5.0F, 3.0F, 5.0F, 5.0F, 1.0F, new CubeDeformation(0.0F)).texOffs(38, 0).addBox(0.0F, -5.0F, -2.0F, 5.0F, 5.0F, 1.0F, new CubeDeformation(0.0F)),
+                PartPose.offsetAndRotation(1.0F, -11.0F, -2.5F, -1.5708F, -0.7854F, 1.5708F));
+        base.addOrReplaceChild("cube_r4",
+                CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, -4.0F, -5.0F, 4.0F, 4.0F, 1.0F, new CubeDeformation(0.0F)).texOffs(0, 0).mirror()
+                        .addBox(-1.0F, -4.0F, 4.0F, 4.0F, 4.0F, 1.0F, new CubeDeformation(0.0F)).mirror(false).texOffs(54, 12).addBox(3.0F, -9.0F, -2.0F, 1.0F, 3.0F, 4.0F, new CubeDeformation(0.0F))
+                        .texOffs(0, 14).addBox(3.0F, -5.0F, -3.0F, 2.0F, 5.0F, 6.0F, new CubeDeformation(0.0F)).texOffs(25, 6).mirror()
+                        .addBox(-1.0F, -10.0F, -4.0F, 4.0F, 10.0F, 8.0F, new CubeDeformation(0.01F)).mirror(false),
+                PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -1.5708F, 0.0F));
+        base.addOrReplaceChild("cube_r5", CubeListBuilder.create().texOffs(1, 0).addBox(-3.75F, -0.25F, -4.0F, 4.0F, 4.0F, 10.0F, new CubeDeformation(0.0F)),
+                PartPose.offsetAndRotation(1.0F, -11.0F, 3.5F, -1.5708F, -0.7854F, 1.5708F));
+        return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
-        this.base.render(matrices, vertices, light, overlay, color);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.base.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 }

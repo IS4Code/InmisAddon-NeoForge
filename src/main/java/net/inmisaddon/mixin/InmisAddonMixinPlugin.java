@@ -7,7 +7,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.LoadingModList;
 
 public class InmisAddonMixinPlugin implements IMixinConfigPlugin {
 
@@ -22,14 +22,9 @@ public class InmisAddonMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.contains("TrinketBackpackRendererMixin") && !FabricLoader.getInstance().isModLoaded("trinkets"))
-            return false;
-        if (!FabricLoader.getInstance().isModLoaded("libz")) {
-            if (mixinClassName.contains("BackpackHandledScreenCompatMixin")) {
-                return false;
-            }
-        } else if (mixinClassName.contains("BackpackHandledScreenMixin")) {
-            return false;
+        // CuriosBackpackRenderer implements a Curios interface, so its mixin must not be touched without Curios.
+        if (mixinClassName.endsWith("CuriosBackpackRendererMixin")) {
+            return LoadingModList.get().getModFileById("curios") != null;
         }
         return true;
     }
@@ -50,5 +45,4 @@ public class InmisAddonMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
     }
-
 }

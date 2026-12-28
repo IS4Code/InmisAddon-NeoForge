@@ -4,27 +4,24 @@ import org.spongepowered.asm.mixin.Mixin;
 
 import draylar.inmis.ui.BackpackHandledScreen;
 import draylar.inmis.ui.BackpackScreenHandler;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
 
-@Environment(EnvType.CLIENT)
+/** Pressing the "open backpack" key while the backpack screen is open closes it. */
 @Mixin(BackpackHandledScreen.class)
-public abstract class BackpackHandledScreenMixin extends HandledScreen<BackpackScreenHandler> {
+public abstract class BackpackHandledScreenMixin extends AbstractContainerScreen<BackpackScreenHandler> {
 
-    public BackpackHandledScreenMixin(BackpackScreenHandler handler, PlayerInventory inventory, Text title) {
-        super(handler, inventory, title);
+    public BackpackHandledScreenMixin(BackpackScreenHandler menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (InmisKeybindsAccessor.getOpenBackpackKeyBinding().matchesKey(keyCode, scanCode)) {
-            this.close();
+        if (InmisKeybindsAccessor.getOpenBackpackKeyBinding().matches(keyCode, scanCode)) {
+            this.onClose();
             return true;
-        } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
         }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 }

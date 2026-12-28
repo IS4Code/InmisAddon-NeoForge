@@ -4,17 +4,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 import draylar.inmis.client.InmisKeybinds;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.KeyMapping;
 
-@Environment(EnvType.CLIENT)
 @Mixin(InmisKeybinds.class)
 public interface InmisKeybindsAccessor {
 
     @Accessor("OPEN_BACKPACK")
-    static KeyBinding getOpenBackpackKeyBinding() {
+    static KeyMapping getOpenBackpackKeyBinding() {
         throw new AssertionError("This should not occur!");
     }
-
 }

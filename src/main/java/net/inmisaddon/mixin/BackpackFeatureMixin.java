@@ -5,31 +5,28 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
 import draylar.inmis.client.BackpackFeature;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.inmisaddon.util.BackpackUtil;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.feature.FeatureRenderer;
-import net.minecraft.client.render.entity.feature.FeatureRendererContext;
-import net.minecraft.client.render.entity.model.PlayerEntityModel;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.world.entity.EquipmentSlot;
 
-@Environment(EnvType.CLIENT)
 @Mixin(BackpackFeature.class)
-public abstract class BackpackFeatureMixin extends FeatureRenderer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
+public abstract class BackpackFeatureMixin extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
-    public BackpackFeatureMixin(FeatureRendererContext<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> context) {
-        super(context);
+    public BackpackFeatureMixin(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> renderer) {
+        super(renderer);
     }
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-    private void renderMixin(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, AbstractClientPlayerEntity player, float limbAngle, float limbDistance, float tickDelta,
-            float animationProgress, float headYaw, float headPitch, CallbackInfo info) {
-
-        if (BackpackUtil.renderBackpack(this.getContextModel(), matrices, vertexConsumers, light, player.getEquippedStack(EquipmentSlot.CHEST))) {
+    private void inmisaddon$render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float partialTick,
+            float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo info) {
+        if (BackpackUtil.renderBackpack(this.getParentModel(), poseStack, bufferSource, packedLight, player.getItemBySlot(EquipmentSlot.CHEST))) {
             info.cancel();
         }
     }

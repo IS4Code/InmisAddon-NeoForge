@@ -1,8 +1,14 @@
-# InmisAddon
-InmisAddon is an addon for the [Inmis](https://github.com/Draylar/inmis) mod.
+# InmisAddon (NeoForge 1.21.1 port)
+InmisAddon is an addon for the [Inmis](https://github.com/Draylar/inmis) mod that renders backpacks as 3D models on the player's back.
 
-### Installation
-InmisAddon is a mod built for the [Fabric Loader](https://fabricmc.net/). It requires [Inmis](https://www.curseforge.com/minecraft/mc-mods/inmis) to be installed; all other dependencies are installed with the mod.
+This branch is a **NeoForge 1.21.1** port of the Fabric original. It targets the NeoForge Inmis `2.8.1-2.9.4-1.21.1`.
+
+### Differences from the Fabric version
+- Backpacks worn in a **Curios** slot get the 3D model (replaces the Trinkets renderer mixin). Curios is optional.
+- The LibZ inventory tab is not ported.
+
+### Building
+Copy `inmis-2.8.1-2.9.4-1.21.1.jar` into `libs/` (it is not on any Maven repository), then run `./gradlew build`.
 
 ### License
 InmisAddon is licensed under MIT.

@@ -7,10 +7,9 @@
   "mixins": [],
   "client": [
     "BackpackFeatureMixin",
-    "InmisKeybindsAccessor",
     "BackpackHandledScreenMixin",
-    "compat.TrinketBackpackRendererMixin",
-    "compat.BackpackHandledScreenCompatMixin"
+    "InmisKeybindsAccessor",
+    "CuriosBackpackRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

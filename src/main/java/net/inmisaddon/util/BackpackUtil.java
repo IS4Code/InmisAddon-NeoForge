@@ -1,102 +1,101 @@
 package net.inmisaddon.util;
 
-import java.util.Iterator;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.util.math.ColorHelper;
-import org.jetbrains.annotations.Nullable;
-
-import dev.emi.trinkets.api.SlotReference;
-import dev.emi.trinkets.api.TrinketsApi;
 import draylar.inmis.Inmis;
 import draylar.inmis.item.BackpackItem;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
-import net.inmisaddon.InmisAddonClient;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.inmisaddon.model.BabyBackpackModel;
 import net.inmisaddon.model.BackpackModel;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.model.Model;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.model.PlayerEntityModel;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
+import net.neoforged.fml.ModList;
 
-@SuppressWarnings("rawtypes")
-@Environment(EnvType.CLIENT)
 public class BackpackUtil {
 
-    public static boolean isTrinketsLoaded = FabricLoader.getInstance().isModLoaded("trinkets");
+    private static final int DEFAULT_UNDYED_COLOR = 9723195;
 
-    private static final BackpackModel backpackModel = new BackpackModel(BackpackModel.getTexturedModelData().createModel());
-    private static final BabyBackpackModel babyBackpackModel = new BabyBackpackModel(BabyBackpackModel.getTexturedModelData().createModel());
-    private static final MinecraftClient client = MinecraftClient.getInstance();
+    private static BackpackModel backpackModel;
+    private static BabyBackpackModel babyBackpackModel;
+    private static Boolean firstPersonLoaded;
 
-    public static boolean renderBackpack(PlayerEntityModel playerEntityModel, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, ItemStack itemStack) {
-        if (itemStack.getItem() instanceof BackpackItem backpackItem) {
-            if (InmisAddonClient.isFirstPersonLoaded && client.player != null && client.player.isMainPlayer() && client.options.getPerspective().isFirstPerson() && client.player.isSwimming()) {
-                return true;
-            }
-            matrices.push();
-            ModelPart modelPart = playerEntityModel.body;
-            modelPart.rotate(matrices);
-
-            matrices.translate(0D, -0.9D, 0.2D);
-
-            Model backpackModel = itemStack.isOf(Inmis.BACKPACKS.get(0)) ? BackpackUtil.babyBackpackModel : BackpackUtil.backpackModel;
-
-            VertexConsumer vertexConsumer = ItemRenderer.getItemGlintConsumer(vertexConsumers,
-                    backpackModel.getLayer(Identifier.of("inmisaddon", "textures/entity/" + Registries.ITEM.getId(backpackItem).getPath() + ".png")), false, itemStack.hasGlint());
-
-            int color = -1;
-            if (itemStack.isIn(ItemTags.DYEABLE)) {
-                Integer dyedColor = null;
-                if (itemStack.get(DataComponentTypes.DYED_COLOR) != null) {
-                    dyedColor = itemStack.get(DataComponentTypes.DYED_COLOR).rgb();
-                }
-
-                if (dyedColor != null) {
-                    color = 0xFF000000 | dyedColor;
-                } else {
-                    color = 0xFF000000 | 9723195;
-                }
-            }
-            backpackModel.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV, color);
-            matrices.pop();
-            return true;
-        }
-        return false;
+    private BackpackUtil() {
     }
 
-    public static boolean isBackpackEquipped(PlayerEntity playerEntity) {
-        if (playerEntity.getEquippedStack(EquipmentSlot.CHEST).getItem() instanceof BackpackItem) {
-            return true;
-        } else if (isTrinketsLoaded) {
-            return TrinketsApi.getTrinketComponent(playerEntity).get().isEquipped(stack -> stack.getItem() instanceof BackpackItem);
-        } else {
+    // Models are baked lazily on first render, never at class-load time.
+    private static BackpackModel backpackModel() {
+        if (backpackModel == null) {
+            backpackModel = new BackpackModel(BackpackModel.getTexturedModelData().bakeRoot());
+        }
+        return backpackModel;
+    }
+
+    private static BabyBackpackModel babyBackpackModel() {
+        if (babyBackpackModel == null) {
+            babyBackpackModel = new BabyBackpackModel(BabyBackpackModel.getTexturedModelData().bakeRoot());
+        }
+        return babyBackpackModel;
+    }
+
+    public static boolean isFirstPersonLoaded() {
+        if (firstPersonLoaded == null) {
+            ModList modList = ModList.get();
+            if (modList == null) {
+                return false;
+            }
+            firstPersonLoaded = modList.isLoaded("firstperson");
+        }
+        return firstPersonLoaded;
+    }
+
+    /**
+     * Renders the addon's 3D backpack on the body of a player model.
+     *
+     * @return {@code true} if the stack was a backpack and the caller should cancel its own rendering.
+     */
+    public static boolean renderBackpack(HumanoidModel<?> bodyModel, PoseStack poseStack, MultiBufferSource bufferSource, int light, ItemStack stack) {
+        if (!(stack.getItem() instanceof BackpackItem backpackItem)) {
             return false;
         }
-    }
-
-    @Nullable
-    public static ItemStack getEquippedBackpack(PlayerEntity playerEntity) {
-        if (isTrinketsLoaded && TrinketsApi.getTrinketComponent(playerEntity).get().isEquipped(stack -> stack.getItem() instanceof BackpackItem)) {
-            return TrinketsApi.getTrinketComponent(playerEntity).get().getEquipped(stack -> stack.getItem() instanceof BackpackItem).get(0).getRight();
-        } else if (playerEntity.getEquippedStack(EquipmentSlot.CHEST).getItem() instanceof BackpackItem) {
-            return playerEntity.getEquippedStack(EquipmentSlot.CHEST);
+        Minecraft client = Minecraft.getInstance();
+        if (isFirstPersonLoaded() && client.player != null && client.player.isLocalPlayer() && client.options.getCameraType().isFirstPerson() && client.player.isSwimming()) {
+            return true;
         }
-        return null;
+
+        poseStack.pushPose();
+        ModelPart body = bodyModel.body;
+        body.translateAndRotate(poseStack);
+        poseStack.translate(0D, -0.9D, 0.2D);
+
+        Model model = isBabyBackpack(stack) ? babyBackpackModel() : backpackModel();
+
+        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("inmisaddon", "textures/entity/" + BuiltInRegistries.ITEM.getKey(backpackItem).getPath() + ".png");
+        VertexConsumer vertexConsumer = ItemRenderer.getFoilBuffer(bufferSource, model.renderType(texture), false, stack.hasFoil());
+
+        int color = -1;
+        if (stack.is(ItemTags.DYEABLE)) {
+            DyedItemColor dyed = stack.get(DataComponents.DYED_COLOR);
+            color = 0xFF000000 | (dyed != null ? dyed.rgb() : DEFAULT_UNDYED_COLOR);
+        }
+        model.renderToBuffer(poseStack, vertexConsumer, light, OverlayTexture.NO_OVERLAY, color);
+        poseStack.popPose();
+        return true;
     }
 
+    private static boolean isBabyBackpack(ItemStack stack) {
+        // Inmis.BACKPACKS is a list of Supplier<BackpackItem> on NeoForge, not of items (the Fabric build
+        // this addon came from stored plain items there, which is what crashed with a ClassCastException).
+        return !Inmis.BACKPACKS.isEmpty() && stack.is(Inmis.BACKPACKS.get(0).get());
+    }
 }
